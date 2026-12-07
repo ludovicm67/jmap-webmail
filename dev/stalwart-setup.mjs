@@ -479,7 +479,7 @@ const seedExtras = async () => {
             {
               accountId: acc,
               create: {
-                d: { name: 'Documents', parentId: null, nodeType: 'directory' },
+                d: { '@type': 'Directory', name: 'Documents', parentId: null },
               },
             },
             '0',
@@ -487,12 +487,17 @@ const seedExtras = async () => {
         ],
         FN,
       );
-      const folderId = mk.methodResponses?.[0]?.[1]?.created?.d?.id ?? null;
+      const folderId = mk.methodResponses?.[0]?.[1]?.created?.d?.id;
+      if (!folderId) {
+        throw new Error(
+          'Seeding the Documents folder failed: ' + JSON.stringify(mk),
+        );
+      }
       const blob = await upload(
         'text/plain',
         'Welcome to your JMAP file storage!\n',
       );
-      await jmap(
+      const mkFile = await jmap(
         testAuth,
         [
           [
@@ -501,11 +506,11 @@ const seedExtras = async () => {
               accountId: acc,
               create: {
                 f: {
+                  '@type': 'File',
                   name: 'readme.txt',
                   parentId: folderId,
-                  nodeType: 'file',
                   blobId: blob.blobId,
-                  type: 'text/plain',
+                  mediaType: 'text/plain',
                   size: blob.size,
                 },
               },
@@ -515,6 +520,9 @@ const seedExtras = async () => {
         ],
         FN,
       );
+      if (!mkFile.methodResponses?.[0]?.[1]?.created?.f) {
+        throw new Error('Seeding readme.txt failed: ' + JSON.stringify(mkFile));
+      }
       console.log('✓ Seeded file storage');
     } else {
       console.log('✓ File storage already seeded');

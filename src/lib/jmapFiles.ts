@@ -7,14 +7,18 @@ import {
   uploadBlob,
 } from './jmap';
 
+/**
+ * A JMAP FileNode (draft-ietf-jmap-filenode-20). `@type` is "Directory",
+ * "File" or "SymLink"; unknown types may appear and are shown as plain entries.
+ */
 export type FileNode = {
   id: string;
+  '@type': 'Directory' | 'File' | 'SymLink' | (string & {});
   parentId?: string | null;
-  nodeType: 'directory' | 'file';
   blobId?: string | null;
   size?: number | null;
   name: string;
-  type?: string | null;
+  mediaType?: string | null;
   modified?: string;
 };
 
@@ -37,12 +41,12 @@ export const fetchNodes = async (
             accountId,
             ids: null,
             properties: [
+              '@type',
               'parentId',
-              'nodeType',
               'blobId',
               'size',
               'name',
-              'type',
+              'mediaType',
               'modified',
             ],
           },
@@ -76,7 +80,7 @@ export const createFolder = async (
           'FileNode/set',
           {
             accountId,
-            create: { f: { name, parentId, nodeType: 'directory' } },
+            create: { f: { '@type': 'Directory', name, parentId } },
           },
           '0',
         ],
@@ -114,11 +118,11 @@ export const uploadFile = async (
             accountId,
             create: {
               f: {
+                '@type': 'File',
                 name: file.name,
                 parentId,
-                nodeType: 'file',
                 blobId: up.data.blobId,
-                type: up.data.type,
+                mediaType: up.data.type,
                 size: up.data.size || file.size,
               },
             },
