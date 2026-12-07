@@ -78,7 +78,7 @@ const completeBootstrap = async () => {
       {
         update: {
           singleton: {
-            serverHostname: HOSTNAME,
+            defaultHostname: HOSTNAME,
             defaultDomain: DOMAIN,
             requestTlsCertificate: false,
             generateDkimKeys: true,
@@ -153,8 +153,8 @@ const createUsers = async () => {
   }
 };
 
-// Enable permissive CORS (and trust X-Forwarded-* headers) so the webmail can
-// reach the server in a local browser setup. Requires a restart to take effect.
+// Enable permissive CORS so the webmail can reach the server in a local
+// browser setup. Requires a restart to take effect.
 const configureHttp = async () => {
   const get = await jmap(ADMIN, [['x:Http/get', { ids: ['singleton'] }, '0']]);
   const current = get.methodResponses?.[0]?.[1]?.list?.[0];
@@ -168,7 +168,7 @@ const configureHttp = async () => {
       'x:Http/set',
       {
         update: {
-          singleton: { usePermissiveCors: true, useXForwarded: true },
+          singleton: { usePermissiveCors: true },
         },
       },
       '0',
