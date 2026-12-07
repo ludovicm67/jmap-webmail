@@ -13,6 +13,9 @@ services:
   stalwart:
     image: stalwartlabs/stalwart:latest
     container_name: jmap-webmail-stalwart
+    # The image already runs as the unprivileged `stalwart` user (uid/gid 2000,
+    # owner of the volume directories); pinned here to make it explicit.
+    user: '2000:2000'
     environment:
       STALWART_RECOVERY_ADMIN: 'admin:changeme'
     ports:

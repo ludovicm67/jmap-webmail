@@ -75,7 +75,9 @@ function Layout(): JSX.Element {
   const children = nodes
     .filter((n) => (n.parentId ?? null) === parentId)
     .sort((a, b) => {
-      if (a.nodeType !== b.nodeType) return a.nodeType === 'directory' ? -1 : 1;
+      const aDir = a['@type'] === 'Directory';
+      const bDir = b['@type'] === 'Directory';
+      if (aDir !== bDir) return aDir ? -1 : 1;
       return a.name.localeCompare(b.name);
     });
 
@@ -196,7 +198,7 @@ function Layout(): JSX.Element {
                 key={node.id}
                 className="hover:bg-muted/50 flex items-center gap-3 px-4 py-2"
               >
-                {node.nodeType === 'directory' ? (
+                {node['@type'] === 'Directory' ? (
                   <button
                     type="button"
                     onClick={() => setParentId(node.id)}
@@ -214,7 +216,7 @@ function Layout(): JSX.Element {
                     </span>
                   </div>
                 )}
-                {node.nodeType === 'file' && node.blobId && (
+                {node['@type'] === 'File' && node.blobId && (
                   <Button
                     variant="ghost"
                     size="icon"
@@ -225,7 +227,7 @@ function Layout(): JSX.Element {
                         accountId,
                         node.blobId!,
                         node.name,
-                        node.type || 'application/octet-stream',
+                        node.mediaType || 'application/octet-stream',
                         { Authorization: authorizationHeader },
                       )
                     }
